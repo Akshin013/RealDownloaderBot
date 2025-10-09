@@ -1,21 +1,74 @@
-const TelegramBot = require('node-telegram-bot-api');
-const express = require('express');
+const TelegramBot = require("node-telegram-bot-api");
+const { execFile } = require("child_process");
+const fs = require("fs");
+const path = require("path");
 
-const token = "8316201816:AAFRnu4-9KY16_Vl5nOBqivid2uioJhjAxk"; // добавим переменную в Vercel
-const bot = new TelegramBot(token);
-bot.setWebHook(`https://mybot.vercel.app/index`);
+// Твой токен
+const bot = new TelegramBot("8316201816:AAFRnu4-9KY16_Vl5nOBqivid2uioJhjAxk", { polling: true });
 
-const app = express();
-app.use(express.json());
+// Обработка команды /start
+bot.onText(/\/start/, (msg) => {
+  const chatId = msg.chat.id;
+  const firstName = msg.from.first_name || "руг";
 
-app.post('/api/webhook', (req, res) => {
-    bot.processUpdate(req.body);
-    res.sendStatus(200);
+  // Кнопки выбора
+  const options = {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "Instagram", callback_data: "Instagram" }],
+        [{ text: "TikTok", callback_data: "TikTok" }]
+      ]
+    }
+  };
+
+  bot.sendMessage(chatId, `Привет, ${firstName}! 👋\nВыбери платформу, с которой хочешь скачать видео:`, options);
 });
 
-// Пример: бот отвечает на любое сообщение
-bot.on('message', (msg) => {
-    bot.sendMessage(msg.chat.id, "Привет! Я работаю через Vercel webhook!");
+// Обработка нажатий на кнопки
+bot.on("callback_query", (callbackQuery) => {
+  const msg = callbackQuery.message;
+  const chatId = msg.chat.id;
+  const platform = callbackQuery.data;
+
+  bot.sendMessage(chatId, `Отправь ссылку на ${platform} видео:`);
+
+  // Сохраняем выбор пользователя
+  userChoice[chatId] = platform;
+
+  bot.answerCallbackQuery(callbackQuery.id); // убирает "часики" на кнопке
 });
 
-module.exports = app;
+// Объект для хранения выбора пользователД
+const userChoice = {};
+
+// Обработка ссылок
+bot.on("message", (msg) => {
+  const chatId = msg.chat.id;
+  const text = msg.text?.trim();
+
+  if (!text || text.startsWith("/start")) return;
+  if (!userChoice[chatId]) {
+    bot.sendMessage(chatId, "Сначала выбери платформу /start");
+    return;
+  }
+
+  const platform = userChoice[chatId];
+  bot.sendMessage(chatId, `⏳ Скачиваю видео с ${platform}...`);
+
+  const filePath = path.join(__dirname, "video.mp4");
+
+  execFile(
+    path.join(__dirname, "yt-dlp.exe"),
+    ["-f", "mp4", "-o", filePath, text],
+    async (err) => {
+      if (err) {
+        console.error(err);
+        return bot.sendMessage(chatId, "❌ Не удалось скачать видео. Проверь ссылку.");
+      }
+
+      await bot.sendVideo(chatId, filePath);
+      fs.unlinkSync(filePath); // удаляем видео после отправки
+      delete userChoice[chatId]; // сброс выбора
+    }
+  );
+});
