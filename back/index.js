@@ -14,10 +14,13 @@ bot.onText(/\/start/, (msg) => {
   // Кнопки выбора
   const options = {
     reply_markup: {
-      inline_keyboard: [
-        [{ text: "Instagram", callback_data: "Instagram" }],
-        [{ text: "TikTok", callback_data: "TikTok" }]
-      ]
+inline_keyboard: [
+  [
+    { text: "TikTok", callback_data: "TikTok" },
+    { text: "Instagram", callback_data: "Instagram" }
+  ]
+]
+
     }
   };
 
