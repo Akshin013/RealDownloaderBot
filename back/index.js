@@ -6,22 +6,31 @@ const path = require("path");
 // Твой токен
 const bot = new TelegramBot("8316201816:AAFRnu4-9KY16_Vl5nOBqivid2uioJhjAxk", { polling: true });
 
+// Объект для хранения выбора пользователя
+const userChoice = {};
+
 // Обработка команды /start
 bot.onText(/\/start/, (msg) => {
   const chatId = msg.chat.id;
-  const firstName = msg.from.first_name || "руг";
+  const firstName = msg.from.first_name || "друг";
 
-  // Кнопки выбора
+  // Inline клавиатура с кнопками TikTok и Instagram
   const options = {
     reply_markup: {
       inline_keyboard: [
-        [{ text: "Instagram", callback_data: "Instagram" }],
-        [{ text: "TikTok", callback_data: "TikTok" }]
+        [
+          { text: "TikTok", callback_data: "TikTok" },
+          { text: "Instagram", callback_data: "Instagram" }
+        ]
       ]
     }
   };
 
-  bot.sendMessage(chatId, `Привет, ${firstName}! 👋\nВыбери платформу, с которой хочешь скачать видео:`, options);
+  bot.sendMessage(
+    chatId,
+    `Привет, ${firstName}! 👋\nВыбери платформу, с которой хочешь скачать видео:`,
+    options
+  );
 });
 
 // Обработка нажатий на кнопки
@@ -38,17 +47,16 @@ bot.on("callback_query", (callbackQuery) => {
   bot.answerCallbackQuery(callbackQuery.id); // убирает "часики" на кнопке
 });
 
-// Объект для хранения выбора пользователД
-const userChoice = {};
-
-// Обработка ссылок
+// Обработка сообщений с ссылкой
 bot.on("message", (msg) => {
   const chatId = msg.chat.id;
   const text = msg.text?.trim();
 
+  // Игнорируем команды
   if (!text || text.startsWith("/start")) return;
+
   if (!userChoice[chatId]) {
-    bot.sendMessage(chatId, "Сначала выбери платформу /start");
+    bot.sendMessage(chatId, "Сначала выбери платформу через /start");
     return;
   }
 
