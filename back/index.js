@@ -1,74 +1,49 @@
-const TelegramBot = require("node-telegram-bot-api");
-const { execFile } = require("child_process");
-const fs = require("fs");
-const path = require("path");
+import express from "express";
+import TelegramBot from "node-telegram-bot-api";
 
-// Твой токен
-const bot = new TelegramBot("8316201816:AAFRnu4-9KY16_Vl5nOBqivid2uioJhjAxk", { polling: true });
+const TOKEN = "ТВОЙ_ТОКЕН_БОТА";
+const bot = new TelegramBot(TOKEN);
+const app = express();
 
-// Обработка команды /start
+app.use(express.json());
+
+// Telegram будет присылать обновления сюда
+app.post(`/bot${TOKEN}`, (req, res) => {
+  bot.processUpdate(req.body);
+  res.sendStatus(200);
+});
+
+// Приветствие при старте
 bot.onText(/\/start/, (msg) => {
   const chatId = msg.chat.id;
-  const firstName = msg.from.first_name || "руг";
-
-  // Кнопки выбора
-  const options = {
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: "Instagram", callback_data: "Instagram" }],
-        [{ text: "TikTok", callback_data: "TikTok" }]
-      ]
-    }
-  };
-
-  bot.sendMessage(chatId, `Привет, ${firstName}! 👋\nВыбери платформу, с которой хочешь скачать видео:`, options);
-});
-
-// Обработка нажатий на кнопки
-bot.on("callback_query", (callbackQuery) => {
-  const msg = callbackQuery.message;
-  const chatId = msg.chat.id;
-  const platform = callbackQuery.data;
-
-  bot.sendMessage(chatId, `Отправь ссылку на ${platform} видео:`);
-
-  // Сохраняем выбор пользователя
-  userChoice[chatId] = platform;
-
-  bot.answerCallbackQuery(callbackQuery.id); // убирает "часики" на кнопке
-});
-
-// Объект для хранения выбора пользователД
-const userChoice = {};
-
-// Обработка ссылок
-bot.on("message", (msg) => {
-  const chatId = msg.chat.id;
-  const text = msg.text?.trim();
-
-  if (!text || text.startsWith("/start")) return;
-  if (!userChoice[chatId]) {
-    bot.sendMessage(chatId, "Сначала выбери платформу /start");
-    return;
-  }
-
-  const platform = userChoice[chatId];
-  bot.sendMessage(chatId, `⏳ Скачиваю видео с ${platform}...`);
-
-  const filePath = path.join(__dirname, "video.mp4");
-
-  execFile(
-    path.join(__dirname, "yt-dlp.exe"),
-    ["-f", "mp4", "-o", filePath, text],
-    async (err) => {
-      if (err) {
-        console.error(err);
-        return bot.sendMessage(chatId, "❌ Не удалось скачать видео. Проверь ссылку.");
-      }
-
-      await bot.sendVideo(chatId, filePath);
-      fs.unlinkSync(filePath); // удаляем видео после отправки
-      delete userChoice[chatId]; // сброс выбора
+  bot.sendMessage(
+    chatId,
+    "Привет! 👋 Я RealDownloaderBot. Выбери платформу:",
+    {
+      reply_markup: {
+        keyboard: [["📸 Instagram", "🎵 TikTok"]],
+        resize_keyboard: true,
+      },
     }
   );
+});
+
+// Обработка выбора
+bot.on("message", (msg) => {
+  const chatId = msg.chat.id;
+  if (msg.text === "📸 Instagram") {
+    bot.sendMessage(chatId, "Отправь ссылку на видео из Instagram.");
+  } else if (msg.text === "🎵 TikTok") {
+    bot.sendMessage(chatId, "Отправь ссылку на видео из TikTok.");
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+
+  // Устанавливаем webhook на адрес Render
+  const url = `https://ТВОЙ-ПРОЕКТ-НА-RENDER.onrender.com`;
+  bot.setWebHook(`${url}/bot${TOKEN}`);
 });
