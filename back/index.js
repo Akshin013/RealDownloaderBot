@@ -3,8 +3,8 @@ const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
-const token = process.env.BOT_TOKEN;
-const bot = new TelegramBot(token);
+const token = "8316201816:AAFRnu4-9KY16_Vl5nOBqivid2uioJhjAxk";
+const bot = new TelegramBot(token, { polling: true });
 
 const userChoice = {};
 
@@ -48,7 +48,7 @@ bot.on("message", (msg) => {
   }
 
   const filePath = path.join("/tmp", `${chatId}_video.mp4`);
-  const ytdlpPath = path.join(process.cwd(), "yt-dlp"); // Linux версия
+  const ytdlpPath = path.join(process.cwd(), "yt-dlp");
 
   bot.sendMessage(chatId, `⏳ Скачиваю видео с ${userChoice[chatId]}...`);
 
@@ -64,12 +64,4 @@ bot.on("message", (msg) => {
   });
 });
 
-// Webhook для Vercel
-export default function handler(req, res) {
-  if (req.method === "POST") {
-    bot.processUpdate(req.body);
-    res.status(200).send("OK");
-  } else {
-    res.status(200).send("Webhook is working");
-  }
-}
+console.log("✅ Бот запущен!");
