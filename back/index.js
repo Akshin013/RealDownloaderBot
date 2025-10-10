@@ -3,7 +3,7 @@ const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
-const token = "8316201816:AAFRnu4-9KY16_Vl5nOBqivid2uioJhjAxk";
+const token = "8151616120:AAGAApuZF8OgxNqAKcpdKIjasDm_h1Mvt8E";
 const bot = new TelegramBot(token, { polling: true });
 
 const userChoice = {};
