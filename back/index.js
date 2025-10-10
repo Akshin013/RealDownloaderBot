@@ -52,13 +52,13 @@ bot.on("message", (msg) => {
 
   bot.sendMessage(chatId, `⏳ Скачиваю видео с ${userChoice[chatId]}...`);
 
-execFile(ytdlpPath, ["-f", "mp4[height<=720]", "--max-filesize", "50M", "-o", filePath, text], async (err) => {
+  execFile(ytdlpPath, ["-f", "mp4[height<=720]", "-o", filePath, text], async (err) => {
     if (err) {
       console.error(err);
       return bot.sendMessage(chatId, "❌ Не удалось скачать видео.");
     }
 
-    bot.sendVideo(chatId, filePath);
+    await bot.sendVideo(chatId, filePath);
     fs.unlinkSync(filePath);
     delete userChoice[chatId];
   });
