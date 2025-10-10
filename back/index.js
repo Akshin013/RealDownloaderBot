@@ -3,7 +3,7 @@ import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
 
-const token = "8339681967:AAEOx8xv5oMnsSf5xU2SrE_3fQcHyTIIW-I";
+const token = "8333835073:AAE7qkwKoQnSf_L3Y70e1VqDmxWA4uEjrMw";
 const bot = new TelegramBot(token, { webHook: { port: 3000 } });
 
 const userChoice = {};
