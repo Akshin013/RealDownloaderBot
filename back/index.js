@@ -1,12 +1,21 @@
-const TelegramBot = require("node-telegram-bot-api");
-const { execFile } = require("child_process");
-const fs = require("fs");
-const path = require("path");
+import TelegramBot from "node-telegram-bot-api";
+import { execFile } from "child_process";
+import fs from "fs";
+import path from "path";
 
 const token = "8339681967:AAEOx8xv5oMnsSf5xU2SrE_3fQcHyTIIW-I";
-const bot = new TelegramBot(token, { polling: true });
+const bot = new TelegramBot(token, { webHook: { port: 3000 } });
 
 const userChoice = {};
+
+export default async function handler(req, res) {
+  if (req.method === "POST") {
+    bot.processUpdate(req.body);
+    return res.status(200).send("ok");
+  }
+
+  res.status(200).send("Bot is running!");
+}
 
 // /start
 bot.onText(/\/start/, (msg) => {
@@ -18,10 +27,10 @@ bot.onText(/\/start/, (msg) => {
       inline_keyboard: [
         [
           { text: "TikTok", callback_data: "TikTok" },
-          { text: "Instagram", callback_data: "Instagram" }
-        ]
-      ]
-    }
+          { text: "Instagram", callback_data: "Instagram" },
+        ],
+      ],
+    },
   };
 
   bot.sendMessage(chatId, `Привет, ${firstName}! 👋\nВыбери платформу:`, options);
@@ -63,5 +72,3 @@ bot.on("message", (msg) => {
     delete userChoice[chatId];
   });
 });
-
-console.log("✅ Бот запущен!");
